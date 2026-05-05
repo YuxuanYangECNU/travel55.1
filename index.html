@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FAF6EF">
+    <title>陪伴日记 · Companion Diary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="app">
+
+        <!-- Top large-title navigation -->
+        <header class="app-header" id="appHeader">
+            <div class="header-inner">
+                <div class="header-eyebrow">
+                    <span class="eyebrow-text" id="headerEyebrow">Today</span>
+                    <button class="icon-btn" id="filterBtn" onclick="toggleFilter()" aria-label="筛选" style="display:none">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18M6 12h12M10 18h4"/>
+                        </svg>
+                    </button>
+                </div>
+                <h1 class="header-title" id="pageTitle">陪伴日记</h1>
+                <p class="header-subtitle" id="pageSubtitle">慢慢记下，那些值得珍藏的瞬间</p>
+            </div>
+
+            <!-- Filter bar (only shown on home) -->
+            <div class="filter-bar" id="filterBar" style="display: none;">
+                <div class="filter-field">
+                    <label>宠物</label>
+                    <select id="filterPet" onchange="applyFilter()">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label>日期</label>
+                    <input type="date" id="filterDate" onchange="applyFilter()">
+                </div>
+                <button class="btn-text" onclick="clearFilter()">清除</button>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Home: Timeline -->
+            <section id="homePage" class="page active">
+                <div id="recordsList" class="records-list"></div>
+                <div id="emptyRecords" class="empty-state">
+                    <div class="empty-mark">·</div>
+                    <h3>还没有记录</h3>
+                    <p>点击右下角按钮，留下第一段陪伴的痕迹</p>
+                </div>
+            </section>
+
+            <!-- Pets list -->
+            <section id="petsPage" class="page">
+                <div id="petsList" class="pets-list"></div>
+                <button class="ghost-card" onclick="showAddPetModal()">
+                    <span class="ghost-plus">+</span>
+                    <span>添加新的宠物伙伴</span>
+                </button>
+                <div id="emptyPets" class="empty-state" style="display:none">
+                    <div class="empty-mark">·</div>
+                    <h3>还没有宠物</h3>
+                    <p>添加你的伙伴，开始记录它的成长</p>
+                </div>
+            </section>
+
+            <!-- Pet detail -->
+            <section id="petDetailPage" class="page">
+                <div id="petProfile"></div>
+                <div class="section-eyebrow">
+                    <span>成长记录</span>
+                </div>
+                <div id="petRecordsList" class="records-list"></div>
+            </section>
+
+            <!-- Collections list -->
+            <section id="collectionsPage" class="page">
+                <div id="collectionsList" class="collections-list"></div>
+                <button class="ghost-card" onclick="showAddCollectionModal()">
+                    <span class="ghost-plus">+</span>
+                    <span>创建一个新合集</span>
+                </button>
+                <div id="emptyCollections" class="empty-state" style="display:none">
+                    <div class="empty-mark">·</div>
+                    <h3>还没有合集</h3>
+                    <p>把相关的记忆收拢成册</p>
+                </div>
+            </section>
+
+            <!-- Collection detail -->
+            <section id="collectionDetailPage" class="page">
+                <div id="collectionHeader"></div>
+                <div id="collectionRecordsList" class="records-list"></div>
+            </section>
+
+            <!-- Expenses -->
+            <section id="expensesPage" class="page">
+                <div class="expense-hero">
+                    <div class="expense-hero-label">本月开销</div>
+                    <div class="expense-hero-amount">
+                        <span class="currency">¥</span>
+                        <span id="monthExpense">0</span>
+                    </div>
+                    <div class="expense-hero-meta">
+                        累计 <span id="totalExpense">¥0</span>
+                    </div>
+                </div>
+
+                <div class="section-eyebrow">
+                    <span>开销明细</span>
+                    <button class="link-btn" onclick="showAddExpenseModal()">+ 记一笔</button>
+                </div>
+                <div id="expensesList" class="expenses-list"></div>
+                <div id="emptyExpenses" class="empty-state" style="display:none">
+                    <div class="empty-mark">·</div>
+                    <h3>还没有开销记录</h3>
+                    <p>记下养宠路上的每一笔投入</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fabBtn" onclick="showCreateModal()" aria-label="新建记录">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+
+        <!-- Bottom Tab Bar -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home" onclick="switchPage('home')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 9.5L12 4l8 5.5V20a1 1 0 0 1-1 1h-4v-7h-6v7H5a1 1 0 0 1-1-1V9.5z"/>
+                </svg>
+                <span class="nav-label">日记</span>
+            </button>
+            <button class="nav-item" data-page="pets" onclick="switchPage('pets')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="6.5" cy="9" r="1.8"/><circle cx="17.5" cy="9" r="1.8"/>
+                    <circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/>
+                    <path d="M8 16c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 3-4 3-4-.8-4-3z"/>
+                </svg>
+                <span class="nav-label">宠物</span>
+            </button>
+            <button class="nav-item" data-page="collections" onclick="switchPage('collections')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 4h11a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2-3-2V6a2 2 0 0 1 2-2z"/>
+                </svg>
+                <span class="nav-label">合集</span>
+            </button>
+            <button class="nav-item" data-page="expenses" onclick="switchPage('expenses')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M6 7v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7M9 11h6M9 15h4"/>
+                    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span class="nav-label">开销</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
